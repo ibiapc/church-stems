@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Church Stems Studio — Mixer &amp; EQ de Bateria</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+    input[type="range"].eq-slider::-webkit-slider-thumb {
+      width: 15px;
+      height: 15px;
+      background: #f59e0b;
+    }
+    .tab-active {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-bold text-white leading-tight truncate">Church Stems Studio</h1>
+          <p class="text-xs text-slate-400 truncate">Separador &amp; EQ de Bateria</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnDemo" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+          Modo Demo
+        </button>
+        <button id="btnHelp" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+          Ajuda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+    <!-- Toast Banner -->
+    <div id="toastBox" class="hidden rounded-xl px-4 py-3 text-sm font-medium border transition-all"></div>
+
+    <!-- Card 1: Conexão Colab + Upload -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-slate-200">1. Servidor Google Colab &amp; Envio de Áudio</h2>
+        <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-400">
+          <span id="connDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="connText">Não conectado</span>
+        </span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="serverUrlInput"
+          type="url"
+          placeholder="Cole o link do Colab (ex: https://xyz.trycloudflare.com)"
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+        />
+        <button id="btnTestConn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition shrink-0">
+          Testar Conexão
+        </button>
+      </div>
+
+      <div class="border-t border-slate-800 pt-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <label class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 hover:border-sky-500/60 cursor-pointer transition">
+            <svg class="w-5 h-5 text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span id="fileNameLabel" class="text-sm text-slate-300 truncate">Selecionar gravação (.m4a, .mp3, .wav)</span>
+            <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+          </label>
+          <button id="btnUpload" type="button" class="px-5 py-3 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition shrink-0">
+            Separar Faixas
+          </button>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="chkSplitDrums" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
+          <span>Etapa 2: Subdividir bateria por peças (Bumbo, Caixa, Tons, Chimbal, Ride, Crash)</span>
+        </label>
+
+        <!-- Barra de Progresso do Job -->
+        <div id="jobProgressWrap" class="hidden space-y-1.5 pt-1">
+          <div class="flex justify-between text-xs text-slate-300">
+            <span id="jobMessage">Enviando áudio...</span>
+            <span id="jobPercent" class="font-semibold text-sky-400">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="jobProgressBar" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card 2: Mixer & EQ -->
+    <section id="mixerSection" class="space-y-4">
+      <!-- Tabs -->
+      <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl p-1.5">
+        <div class="flex gap-1.5 flex-1">
+          <button id="tabDrumsBtn" type="button" class="tab-active flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
+            Bateria &amp; EQ (6 Peças)
+          </button>
+          <button id="tabBandBtn" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+            Banda Completa
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel da Bateria -->
+      <div id="panelDrums" class="space-y-4">
+        <!-- Presets de Bateria -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Presets de Som da Bateria</h3>
+            <span id="activePresetLabel" class="text-xs font-medium text-amber-400">Original (Flat)</span>
+          </div>
+          <div id="presetButtons" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Cards das Peças da Bateria -->
+        <div id="drumChannelsGrid" class="grid grid-cols-1 gap-3"></div>
+      </div>
+
+      <!-- Painel da Banda -->
+      <div id="panelBand" class="hidden space-y-3">
+        <div id="bandChannelsGrid" class="grid grid-cols-1 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Player Fixo Inferior -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto space-y-2">
+      <div class="flex items-center gap-3">
+        <span id="timeCurrent" class="text-xs font-mono text-slate-400 w-10">0:00</span>
+        <input id="seekSlider" type="range" min="0" max="100" step="0.1" value="0" class="flex-1" />
+        <span id="timeTotal" class="text-xs font-mono text-slate-400 w-10 text-right">0:00</span>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnPlayPause" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">
+            <span id="playIcon">▶</span>
+            <span id="playLabel">Tocar</span>
+          </button>
+          <button id="btnStop" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">
+            Parar
+          </button>
+        </div>
+        <button id="btnExportWav" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-semibold transition">
+          Exportar Mix (.WAV)
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal de Ajuda -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Como usar com Google Colab</h3>
+        <button id="btnCloseHelp" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
+      </div>
+      <ol class="text-sm text-slate-300 space-y-2.5 list-decimal list-inside">
+        <li>Abra o notebook <strong>colab_church_stems.ipynb</strong> no Google Colab e execute as células (com GPU T4 ativada).</li>
+        <li>No final da última célula, copie o link gerado (termina em <strong>.trycloudflare.com</strong>).</li>
+        <li>Cole esse link no campo <strong>URL do Servidor</strong> aqui no aplicativo e toque em <strong>Testar Conexão</strong>.</li>
+        <li>Envie a gravação do S25 Ultra, ajuste a bateria com os presets/EQ e clique em <strong>Exportar Mix (.WAV)</strong> antes de encerrar o Colab.</li>
+      </ol>
+      <p class="text-xs text-slate-400">Dica: Você também pode clicar em <strong>Modo Demo</strong> para testar todos os equalizadores e presets sem precisar ligar o servidor.</p>
+    </div>
+  </div>
+
+  <script>
+    // --- Configuração dos canais e presets ---
+    const DRUM_PIECES = [
+      { id: 'drums_kick', label: 'Bumbo (Kick)', color: 'text-rose-400', lowFreq: 80, midFreq: 400, highFreq: 3200 },
+      { id: 'drums_snare', label: 'Caixa (Snare)', color: 'text-amber-400', lowFreq: 180, midFreq: 900, highFreq: 4500 },
+      { id: 'drums_toms', label: 'Tons & Surdos', color: 'text-orange-400', lowFreq: 110, midFreq: 500, highFreq: 3500 },
+      { id: 'drums_hh', label: 'Chimbal (Hi-Hat)', color: 'text-cyan-400', lowFreq: 250, midFreq: 1800, highFreq: 8000 },
+      { id: 'drums_ride', label: 'Condução (Ride)', color: 'text-sky-400', lowFreq: 250, midFreq: 2200, highFreq: 7500 },
+      { id: 'drums_crash', label: 'Ataque (Crash)', color: 'text-indigo-400', lowFreq: 250, midFreq: 2000, highFreq: 8500 },
+    ];
+
+    const BAND_STEMS = [
+      { id: 'vocals', label: 'Vocais (Coral / Ministrante)', color: 'text-emerald-400' },
+      { id: 'bass', label: 'Baixo', color: 'text-purple-400' },
+      { id: 'piano', label: 'Piano / Teclado', color: 'text-sky-400' },
+      { id: 'guitar', label: 'Violão / Guitarra', color: 'text-amber-400' },
+      { id: 'other', label: 'Outros / Ambiência', color: 'text-slate-400' },
+    ];
+
+    const DRUM_PRESETS = {
+      flat: {
+        name: 'Original (Flat)',
+        pieces: {
+          drums_kick:  { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
+          drums_snare: { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
+          drums_toms:  { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
+          drums_hh:    { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
+          drums_ride:  { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
+          drums_crash: { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
+        }
+      },
+      worship: {
+        name: 'Worship Punch',
+        pieces: {
+          drums_kick:  { vol: 1.25, low: 6, mid: -5, high: 4, comp: 70 },
+          drums_snare: { vol: 1.15, low: 2, mid: -3, high: 5, comp: 65 },
+          drums_toms:  { vol: 1.10, low: 4, mid: -4, high: 2, comp: 45 },
+          drums_hh:    { vol: 0.85, low: -8, mid: -2, high: 3, comp: 20 },
+          drums_ride:  { vol: 0.90, low: -8, mid: 0, high: 2, comp: 20 },
+          drums_crash: { vol: 0.85, low: -8, mid: -2, high: 1, comp: 30 },
+        }
+      },
+      gospel: {
+        name: 'Gospel Seco',
+        pieces: {
+          drums_kick:  { vol: 1.20, low: 5, mid: -6, high: 6, comp: 80 },
+          drums_snare: { vol: 1.20, low: 1, mid: -2, high: 6, comp: 80 },
+          drums_toms:  { vol: 1.05, low: 3, mid: -5, high: 4, comp: 60 },
+          drums_hh:    { vol: 0.95, low: -10, mid: 0, high: 4, comp: 30 },
+          drums_ride:  { vol: 0.85, low: -10, mid: -2, high: 2, comp: 25 },
+          drums_crash: { vol: 0.80, low: -10, mid: -3, high: 0, comp: 35 },
+        }
+      },
+      heavyKick: {
+        name: 'Bumbo Pesado',
+        pieces: {
+          drums_kick:  { vol: 1.40, low: 9, mid: -6, high: 3, comp: 85 },
+          drums_snare: { vol: 1.05, low: 2, mid: -2, high: 3, comp: 50 },
+          drums_toms:  { vol: 1.10, low: 5, mid: -3, high: 1, comp: 40 },
+          drums_hh:    { vol: 0.85, low: -6, mid: 0, high: 1, comp: 10 },
+          drums_ride:  { vol: 0.85, low: -6, mid: 0, high: 1, comp: 10 },
+          drums_crash: { vol: 0.80, low: -6, mid: 0, high: 0, comp: 15 },
+        }
+      },
+      cleanRoom: {
+        name: 'Sala Limpa (-Eco)',
+        pieces: {
+          drums_kick:  { vol: 1.15, low: 3, mid: -7, high: 4, comp: 55 },
+          drums_snare: { vol: 1.10, low: -2, mid: -5, high: 3, comp: 55 },
+          drums_toms:  { vol: 1.00, low: -2, mid: -6, high: 2, comp: 40 },
+          drums_hh:    { vol: 0.75, low: -12, mid: -4, high: 0, comp: 15 },
+          drums_ride:  { vol: 0.75, low: -12, mid: -4, high: 0, comp: 15 },
+          drums_crash: { vol: 0.70, low: -12, mid: -5, high: -2, comp: 20 },
+        }
+      }
+    };
+
+    // --- Estado da Aplicação ---
+    const state = {
+      serverUrl: '',
+      audioCtx: null,
+      isPlaying: false,
+      startTime: 0,
+      pauseOffset: 0,
+      duration: 0,
+      rafId: null,
+      activePreset: 'flat',
+      buffers: {},   // id -> AudioBuffer
+      nodes: {},     // id -> { source, gain, low, mid, high, comp }
+      channels: {},  // id -> { vol, mute, solo, low, mid, high, comp }
+    };
+
+    function initChannelDefaults() {
+      DRUM_PIECES.forEach(p => {
+        state.channels[p.id] = { vol: 1.0, mute: false, solo: false, low: 0, mid: 0, high: 0, comp: 0 };
+      });
+      BAND_STEMS.forEach(s => {
+        state.channels[s.id] = { vol: 1.0, mute: false, solo: false, low: 0, mid: 0, high: 0, comp: 0 };
+      });
+    }
+
+    // --- Utilitários de UI ---
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.className = 'rounded-xl px-4 py-3 text-sm font-medium border transition-all ';
+      if (type === 'error') {
+        box.className += 'bg-rose-950/80 border-rose-700 text-rose-200';
+      } else if (type === 'success') {
+        box.className += 'bg-emerald-950/80 border-emerald-700 text-emerald-200';
+      } else {
+        box.className += 'bg-sky-950/80 border-sky-700 text-sky-200';
+      }
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 5000);
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function setConnectionStatus(ok, text) {
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connText');
+      const badge = document.getElementById('connBadge');
+      label.textContent = text;
+      if (ok) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-700/50';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-950 text-rose-300 border border-rose-700/50';
+      }
+    }
+
+    // --- Renderização dos Cards de Canal ---
+    function renderPresets() {
+      const wrap = document.getElementById('presetButtons');
+      wrap.innerHTML = '';
+      Object.entries(DRUM_PRESETS).forEach(([key, preset]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = state.activePreset === key;
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+          isActive
+            ? 'bg-amber-500 text-slate-950 border-amber-400'
+            : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-500/60'
+        }`;
+        btn.textContent = preset.name;
+        btn.addEventListener('click', () => applyDrumPreset(key));
+        wrap.appendChild(btn);
+      });
+      document.getElementById('activePresetLabel').textContent = DRUM_PRESETS[state.activePreset]?.name || 'Personalizado';
+    }
+
+    function renderDrumChannels() {
+      const grid = document.getElementById('drumChannelsGrid');
+      grid.innerHTML = '';
+      DRUM_PIECES.forEach(piece => {
+        const ch = state.channels[piece.id];
+        const hasAudio = Boolean(state.buffers[piece.id]);
+        const card = document.createElement('div');
+        card.className = `bg-slate-900/90 border ${hasAudio ? 'border-slate-700' : 'border-slate-800/70 opacity-75'} rounded-2xl p-4 space-y-3`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold ${piece.color}">${piece.label}</span>
+              ${!hasAudio ? '<span class="text-[11px] text-slate-500">(sem áudio carregado)</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-action="mute" data-id="${piece.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.mute ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">M</button>
+              <button data-action="solo" data-id="${piece.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.solo ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">S</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-400 w-14">Volume</span>
+            <input data-param="vol" data-id="${piece.id}" type="range" min="0" max="1.5" step="0.01" value="${ch.vol}" class="flex-1" />
+            <span id="val-vol-${piece.id}" class="text-xs font-mono text-slate-300 w-11 text-right">${Math.round(ch.vol * 100)}%</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 border-t border-slate-800/80">
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Graves</span><span id="val-low-${piece.id}">${ch.low > 0 ? '+' : ''}${ch.low}dB</span></div>
+              <input data-param="low" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.low}" class="w-full eq-slider" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Médios</span><span id="val-mid-${piece.id}">${ch.mid > 0 ? '+' : ''}${ch.mid}dB</span></div>
+              <input data-param="mid" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.mid}" class="w-full eq-slider" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Agudos</span><span id="val-high-${piece.id}">${ch.high > 0 ? '+' : ''}${ch.high}dB</span></div>
+              <input data-param="high" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.high}" class="w-full eq-slider" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Punch</span><span id="val-comp-${piece.id}">${ch.comp}%</span></div>
+              <input data-param="comp" data-id="${piece.id}" type="range" min="0" max="100" step="5" value="${ch.comp}" class="w-full eq-slider" />
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderBandChannels() {
+      const grid = document.getElementById('bandChannelsGrid');
+      grid.innerHTML = '';
+      BAND_STEMS.forEach(stem => {
+        const ch = state.channels[stem.id];
+        const hasAudio = Boolean(state.buffers[stem.id]);
+        const card = document.createElement('div');
+        card.className = `bg-slate-900/90 border ${hasAudio ? 'border-slate-700' : 'border-slate-800/70 opacity-75'} rounded-2xl p-4 space-y-2.5`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold ${stem.color}">${stem.label}</span>
+              ${!hasAudio ? '<span class="text-[11px] text-slate-500">(sem áudio carregado)</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-action="mute" data-id="${stem.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.mute ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">M</button>
+              <button data-action="solo" data-id="${stem.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.solo ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">S</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-400 w-14">Volume</span>
+            <input data-param="vol" data-id="${stem.id}" type="range" min="0" max="1.5" step="0.01" value="${ch.vol}" class="flex-1" />
+            <span id="val-vol-${stem.id}" class="text-xs font-mono text-slate-300 w-11 text-right">${Math.round(ch.vol * 100)}%</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // --- Motor de Áudio (Web Audio API) ---
+    function ensureAudioCtx() {
+      if (!state.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new Ctx();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    function computeEffectiveGain(id) {
+      const ch = state.channels[id];
+      const anySolo = Object.values(state.channels).some(c => c.solo);
+      if (ch.mute) return 0;
+      if (anySolo && !ch.solo) return 0;
+      return ch.vol;
+    }
+
+    function applyAudioNodeParams(id) {
+      const nodeSet = state.nodes[id];
+      const ch = state.channels[id];
+      if (!nodeSet || !state.audioCtx) return;
+      const now = state.audioCtx.currentTime;
+      nodeSet.gain.gain.setTargetAtTime(computeEffectiveGain(id), now, 0.015);
+      if (nodeSet.low) nodeSet.low.gain.setTargetAtTime(ch.low, now, 0.015);
+      if (nodeSet.mid) nodeSet.mid.gain.setTargetAtTime(ch.mid, now, 0.015);
+      if (nodeSet.high) nodeSet.high.gain.setTargetAtTime(ch.high, now, 0.015);
+      if (nodeSet.comp) {
+        // Mapeia Punch (0-100%) para threshold (-5dB a -32dB) e ratio (1 a 8)
+        const thresh = -5 - (ch.comp / 100) * 27;
+        const ratio = 1 + (ch.comp / 100) * 7;
+        nodeSet.comp.threshold.setTargetAtTime(thresh, now, 0.02);
+        nodeSet.comp.ratio.setTargetAtTime(ratio, now, 0.02);
+      }
+    }
+
+    function refreshAllGains() {
+      Object.keys(state.nodes).forEach(applyAudioNodeParams);
+    }
+
+    function buildChainForChannel(ctx, destination, id, buffer, offset) {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+
+      const ch = state.channels[id];
+      const gain = ctx.createGain();
+      gain.gain.value = computeEffectiveGain(id);
+
+      const pieceMeta = DRUM_PIECES.find(p => p.id === id);
+      if (pieceMeta) {
+        const low = ctx.createBiquadFilter();
+        low.type = 'lowshelf';
+        low.frequency.value = pieceMeta.lowFreq;
+        low.gain.value = ch.low;
+
+        const mid = ctx.createBiquadFilter();
+        mid.type = 'peaking';
+        mid.frequency.value = pieceMeta.midFreq;
+        mid.Q.value = 1.2;
+        mid.gain.value = ch.mid;
+
+        const high = ctx.createBiquadFilter();
+        high.type = 'highshelf';
+        high.frequency.value = pieceMeta.highFreq;
+        high.gain.value = ch.high;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -5 - (ch.comp / 100) * 27;
+        comp.ratio.value = 1 + (ch.comp / 100) * 7;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.12;
+
+        source.connect(low);
+        low.connect(mid);
+        mid.connect(high);
+        high.connect(comp);
+        comp.connect(gain);
+        gain.connect(destination);
+
+        source.start(0, offset);
+        return { source, gain, low, mid, high, comp };
+      } else {
+        source.connect(gain);
+        gain.connect(destination);
+        source.start(0, offset);
+        return { source, gain };
+      }
+    }
+
+    function stopPlayback(resetOffset = false) {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      Object.values(state.nodes).forEach(n => {
+        try { n.source.stop(); } catch (_) {}
+      });
+      state.nodes = {};
+      state.isPlaying = false;
+      if (resetOffset) {
+        state.pauseOffset = 0;
+        document.getElementById('seekSlider').value = 0;
+        document.getElementById('timeCurrent').textContent = '0:00';
+      }
+      document.getElementById('playIcon').textContent = '▶';
+      document.getElementById('playLabel').textContent = 'Tocar';
+    }
+
+    function startPlayback() {
+      const keys = Object.keys(state.buffers);
+      if (keys.length === 0) {
+        showToast('Carregue um áudio pelo Colab ou clique em "Modo Demo" para testar.', 'error');
+        return;
+      }
+      const ctx = ensureAudioCtx();
+      stopPlayback(false);
+
+      const offset = Math.min(state.pauseOffset, Math.max(0, state.duration - 0.05));
+      state.startTime = ctx.currentTime - offset;
+
+      keys.forEach(id => {
+        state.nodes[id] = buildChainForChannel(ctx, ctx.destination, id, state.buffers[id], offset);
+      });
+
+      state.isPlaying = true;
+      document.getElementById('playIcon').textContent = '⏸';
+      document.getElementById('playLabel').textContent = 'Pausar';
+
+      const tick = () => {
+        if (!state.isPlaying) return;
+        const elapsed = ctx.currentTime - state.startTime;
+        if (elapsed >= state.duration) {
+          stopPlayback(true);
+          return;
+        }
+        state.pauseOffset = elapsed;
+        document.getElementById('seekSlider').value = elapsed;
+        document.getElementById('timeCurrent').textContent = formatTime(elapsed);
+        state.rafId = requestAnimationFrame(tick);
+      };
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function applyDrumPreset(presetKey) {
+      const preset = DRUM_PRESETS[presetKey];
+      if (!preset) return;
+      state.activePreset = presetKey;
+      Object.entries(preset.pieces).forEach(([id, vals]) => {
+        Object.assign(state.channels[id], vals);
+        applyAudioNodeParams(id);
+      });
+      renderPresets();
+      renderDrumChannels();
+    }
+
+    // --- Exportação WAV Offline ---
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const length = buffer.length * numChannels * 2;
+      const arrayBuffer = new ArrayBuffer(44 + length);
+      const view = new DataView(arrayBuffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, length, true);
+
+      const channels = [];
+      for (let i = 0; i < numChannels; i++) channels.push(buffer.getChannelData(i));
+      let offset = 44;
+      for (let i = 0; i < buffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const s = Math.max(-1, Math.min(1, channels[ch][i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([arrayBuffer], { type: 'audio/wav' });
+    }
+
+    async function exportMixWav() {
+      const keys = Object.keys(state.buffers);
+      if (keys.length === 0) {
+        showToast('Nenhuma faixa carregada para exportar.', 'error');
+        return;
+      }
+      showToast('Renderizando mix final em WAV...', 'info');
+      const sampleRate = state.buffers[keys[0]].sampleRate;
+      const totalSamples = Math.ceil(state.duration * sampleRate);
+      const offline = new OfflineAudioContext(2, totalSamples, sampleRate);
+
+      keys.forEach(id => {
+        buildChainForChannel(offline, offline.destination, id, state.buffers[id], 0);
+      });
+
+      const rendered = await offline.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'church_mix_equalizado.wav';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('Arquivo church_mix_equalizado.wav baixado!', 'success');
+    }
+
+    // --- Modo Demo (Sintetizador de Bateria + Banda) ---
+    function loadDemoTracks() {
+      stopPlayback(true);
+      const ctx = ensureAudioCtx();
+      const sr = ctx.sampleRate;
+      const bpm = 76;
+      const beatSec = 60 / bpm;
+      const duration = beatSec * 8; // 2 compassos de groove worship
+      const totalSamples = Math.floor(sr * duration);
+
+      const makeBuffer = (fn) => {
+        const buf = ctx.createBuffer(2, totalSamples, sr);
+        const L = buf.getChannelData(0);
+        const R = buf.getChannelData(1);
+        fn(L, R, sr, beatSec);
+        return buf;
+      };
+
+      // Bumbo
+      state.buffers.drums_kick = makeBuffer((L, R, sr, beat) => {
+        [0, 1.5, 2, 4, 5.5, 6].forEach(b => {
+          const start = Math.floor(b * beat * sr);
+          for (let i = 0; i < sr * 0.35 && start + i < L.length; i++) {
+            const t = i / sr;
+            const freq = 55 + 95 * Math.exp(-t * 28);
+            const env = Math.exp(-t * 9);
+            const val = Math.sin(2 * Math.PI * freq * t) * env * 0.7;
+            L[start + i] += val; R[start + i] += val;
+          }
+        });
+      });
+
+      // Caixa
+      state.buffers.drums_snare = makeBuffer((L, R, sr, beat) => {
+        [1, 3, 5, 7].forEach(b => {
+          const start = Math.floor(b * beat * sr);
+          for (let i = 0; i < sr * 0.25 && start + i < L.length; i++) {
+            const t = i / sr;
+            const body = Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 18);
+            const noise = (Math.random() * 2 - 1) * Math.exp(-t * 14);
+            const val = (body * 0.4 + noise * 0.45) * 0.6;
+            L[start + i] += val; R[start + i] += val;
+          }
+        });
+      });
+
+      // Chimbal
+      state.buffers.drums_hh = makeBuffer((L, R, sr, beat) => {
+        for (let b = 0; b < 8; b += 0.5) {
+          const start = Math.floor(b * beat * sr);
+          for (let i = 0; i < sr * 0.08 && start + i < L.length; i++) {
+            const t = i / sr;
+            const val = (Math.random() * 2 - 1) * Math.exp(-t * 45) * 0.22;
+            L[start + i] += val; R[start + i] += val * 0.85;
+          }
+        }
+      });
+
+      // Tons
+      state.buffers.drums_toms = makeBuffer((L, R, sr, beat) => {
+        [3.5, 7.25, 7.5].forEach((b, idx) => {
+          const start = Math.floor(b * beat * sr);
+          const f0 = 150 - idx * 30;
+          for (let i = 0; i < sr * 0.3 && start + i < L.length; i++) {
+            const t = i / sr;
+            const val = Math.sin(2 * Math.PI * (f0 * Math.exp(-t * 4)) * t) * Math.exp(-t * 8) * 0.4;
+            L[start + i] += val; R[start + i] += val;
+          }
+        });
+      });
+
+      // Ride & Crash
+      state.buffers.drums_ride = makeBuffer((L, R, sr, beat) => {
+        for (let b = 0; b < 8; b += 1) {
+          const start = Math.floor(b * beat * sr);
+          for (let i = 0; i < sr * 0.4 && start + i < L.length; i++) {
+            const t = i / sr;
+            const ping = Math.sin(2 * Math.PI * 3100 * t) * Math.exp(-t * 12) * 0.08;
+            const wash = (Math.random() * 2 - 1) * Math.exp(-t * 8) * 0.1;
+            L[start + i] += ping + wash; R[start + i] += ping + wash;
+          }
+        }
+      });
+
+      state.buffers.drums_crash = makeBuffer((L, R, sr) => {
+        for (let i = 0; i < sr * 1.6 && i < L.length; i++) {
+          const t = i / sr;
+          const val = (Math.random() * 2 - 1) * Math.exp(-t * 2.2) * 0.25;
+          L[i] += val; R[i] += val;
+        }
+      });
+
+      // Baixo + Piano Pad simples
+      state.buffers.bass = makeBuffer((L, R, sr, beat) => {
+        const notes = [65.41, 65.41, 49.0, 49.0, 55.0, 55.0, 43.65, 43.65];
+        notes.forEach((freq, idx) => {
+          const start = Math.floor(idx * beat * sr);
+          for (let i = 0; i < beat * sr && start + i < L.length; i++) {
+            const t = i / sr;
+            const val = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 2) * 0.35;
+            L[start + i] += val; R[start + i] += val;
+          }
+        });
+      });
+
+      state.buffers.piano = makeBuffer((L, R, sr) => {
+        [261.63, 329.63, 392.0].forEach(freq => {
+          for (let i = 0; i < L.length; i++) {
+            const t = i / sr;
+            const val = Math.sin(2 * Math.PI * freq * t) * 0.07;
+            L[i] += val; R[i] += val;
+          }
+        });
+      });
+
+      state.duration = duration;
+      document.getElementById('seekSlider').max = duration;
+      document.getElementById('timeTotal').textContent = formatTime(duration);
+      renderDrumChannels();
+      renderBandChannels();
+      showToast('Modo Demo carregado! Aperte Tocar e teste os presets da bateria.', 'success');
+    }
+
+    // --- Comunicação com o Servidor Colab ---
+    function getCleanServerUrl() {
+      const raw = document.getElementById('serverUrlInput').value.trim();
+      return raw.replace(/\/+$/, '');
+    }
+
+    async function testServerConnection() {
+      const url = getCleanServerUrl();
+      if (!url) {
+        showToast('Cole o link do Colab primeiro.', 'error');
+        return;
+      }
+      try { localStorage.setItem('church_stems_server_url', url); } catch (_) {}
+      try {
+        const res = await fetch(`${url}/api/health`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          setConnectionStatus(true, 'Conectado ao Colab');
+          showToast('Conectado ao servidor Colab com sucesso!', 'success');
+        } else {
+          throw new Error('Resposta inesperada');
+        }
+      } catch (err) {
+        setConnectionStatus(false, 'Erro na conexão');
+        showToast(`Não foi possível conectar: ${err.message}`, 'error');
+      }
+    }
+
+    async function uploadAndSeparate() {
+      const url = getCleanServerUrl();
+      const fileInput = document.getElementById('audioFileInput');
+      if (!url) {
+        showToast('Informe a URL do servidor Colab antes de enviar.', 'error');
+        return;
+      }
+      if (!fileInput.files || !fileInput.files[0]) {
+        showToast('Selecione uma gravação de áudio primeiro.', 'error');
+        return;
+      }
+
+      try { localStorage.setItem('church_stems_server_url', url); } catch (_) {}
+
+      const btn = document.getElementById('btnUpload');
+      const wrap = document.getElementById('jobProgressWrap');
+      const bar = document.getElementById('jobProgressBar');
+      const msgEl = document.getElementById('jobMessage');
+      const pctEl = document.getElementById('jobPercent');
+
+      btn.disabled = true;
+      wrap.classList.remove('hidden');
+      bar.style.width = '5%';
+      pctEl.textContent = '5%';
+      msgEl.textContent = 'Enviando áudio para o Colab...';
+
+      const form = new FormData();
+      form.append('file', fileInput.files[0]);
+      form.append('split_drums', document.getElementById('chkSplitDrums').checked ? 'true' : 'false');
+
+      try {
+        const res = await fetch(`${url}/api/separate`, { method: 'POST', body: form });
+        if (!res.ok) throw new Error(`Erro no upload (HTTP ${res.status})`);
+        const job = await res.json();
+        setConnectionStatus(true, 'Processando...');
+
+        // Polling de status
+        const poll = setInterval(async () => {
+          try {
+            const stRes = await fetch(`${url}/api/jobs/${job.job_id}`);
+            if (!stRes.ok) throw new Error(`HTTP ${stRes.status}`);
+            const st = await stRes.json();
+
+            bar.style.width = `${st.progress}%`;
+            pctEl.textContent = `${st.progress}%`;
+            msgEl.textContent = st.message;
+
+            if (st.status === 'completed') {
+              clearInterval(poll);
+              await loadStemsFromServer(url, st);
+              btn.disabled = false;
+              setConnectionStatus(true, 'Faixas carregadas');
+            } else if (st.status === 'failed') {
+              clearInterval(poll);
+              btn.disabled = false;
+              setConnectionStatus(false, 'Falha no Colab');
+              showToast(st.error || 'Erro ao separar faixas.', 'error');
+            }
+          } catch (pollErr) {
+            clearInterval(poll);
+            btn.disabled = false;
+            showToast(`Erro ao consultar progresso: ${pollErr.message}`, 'error');
+          }
+        }, 2000);
+      } catch (err) {
+        btn.disabled = false;
+        showToast(`Erro ao enviar: ${err.message}`, 'error');
+      }
+    }
+
+    async function loadStemsFromServer(baseUrl, jobData) {
+      stopPlayback(true);
+      const ctx = ensureAudioCtx();
+      state.buffers = {};
+
+      const msgEl = document.getElementById('jobMessage');
+      msgEl.textContent = 'Baixando faixas separadas para o navegador...';
+
+      const allEntries = {
+        ...jobData.instruments,
+        ...jobData.drum_pieces,
+      };
+      // Se tiver peças separadas da bateria, não carrega o stem 'drums' somado para evitar duplicar o som
+      if (Object.keys(jobData.drum_pieces || {}).length > 0) {
+        delete allEntries.drums;
+      }
+
+      let maxDur = 0;
+      await Promise.all(
+        Object.entries(allEntries).map(async ([key, path]) => {
+          const res = await fetch(`${baseUrl}${path}`);
+          const arrBuf = await res.arrayBuffer();
+          const audioBuf = await ctx.decodeAudioData(arrBuf);
+          state.buffers[key] = audioBuf;
+          if (audioBuf.duration > maxDur) maxDur = audioBuf.duration;
+        })
+      );
+
+      state.duration = maxDur;
+      document.getElementById('seekSlider').max = maxDur;
+      document.getElementById('timeTotal').textContent = formatTime(maxDur);
+      renderDrumChannels();
+      renderBandChannels();
+      showToast('Todas as faixas foram carregadas no celular!', 'success');
+    }
+
+    // --- Event Listeners ---
+    document.addEventListener('DOMContentLoaded', () => {
+      initChannelDefaults();
+      renderPresets();
+      renderDrumChannels();
+      renderBandChannels();
+
+      try {
+        const savedUrl = localStorage.getItem('church_stems_server_url');
+        if (savedUrl) document.getElementById('serverUrlInput').value = savedUrl;
+      } catch (_) {}
+
+      document.getElementById('btnTestConn').addEventListener('click', testServerConnection);
+      document.getElementById('btnUpload').addEventListener('click', uploadAndSeparate);
+      document.getElementById('btnDemo').addEventListener('click', loadDemoTracks);
+      document.getElementById('btnExportWav').addEventListener('click', exportMixWav);
+
+      document.getElementById('audioFileInput').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        document.getElementById('fileNameLabel').textContent = f ? f.name : 'Selecionar gravação (.m4a, .mp3, .wav)';
+      });
+
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        if (state.isPlaying) {
+          stopPlayback(false);
+        } else {
+          startPlayback();
+        }
+      });
+
+      document.getElementById('btnStop').addEventListener('click', () => stopPlayback(true));
+
+      document.getElementById('seekSlider').addEventListener('input', (e) => {
+        const target = parseFloat(e.target.value);
+        state.pauseOffset = target;
+        document.getElementById('timeCurrent').textContent = formatTime(target);
+        if (state.isPlaying) startPlayback();
+      });
+
+      // Abas Bateria vs Banda
+      const tabDrums = document.getElementById('tabDrumsBtn');
+      const tabBand = document.getElementById('tabBandBtn');
+      const panelDrums = document.getElementById('panelDrums');
+      const panelBand = document.getElementById('panelBand');
+
+      tabDrums.addEventListener('click', () => {
+        tabDrums.classList.add('tab-active');
+        tabBand.classList.remove('tab-active');
+        tabBand.classList.add('text-slate-300');
+        panelDrums.classList.remove('hidden');
+        panelBand.classList.add('hidden');
+      });
+
+      tabBand.addEventListener('click', () => {
+        tabBand.classList.add('tab-active');
+        tabBand.classList.remove('text-slate-300');
+        tabDrums.classList.remove('tab-active');
+        panelBand.classList.remove('hidden');
+        panelDrums.classList.add('hidden');
+      });
+
+      // Delegação para sliders e botões M/S
+      document.getElementById('mixerSection').addEventListener('input', (e) => {
+        const el = e.target;
+        const id = el.dataset.id;
+        const param = el.dataset.param;
+        if (!id || !param) return;
+        const val = parseFloat(el.value);
+        state.channels[id][param] = val;
+
+        const readout = document.getElementById(`val-${param}-${id}`);
+        if (readout) {
+          if (param === 'vol') readout.textContent = `${Math.round(val * 100)}%`;
+          else if (param === 'comp') readout.textContent = `${val}%`;
+          else readout.textContent = `${val > 0 ? '+' : ''}${val}dB`;
+        }
+        applyAudioNodeParams(id);
+      });
+
+      document.getElementById('mixerSection').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        state.channels[id][action] = !state.channels[id][action];
+        refreshAllGains();
+        renderDrumChannels();
+        renderBandChannels();
+      });
+
+      // Modal de Ajuda
+      document.getElementById('btnHelp').addEventListener('click', () => {
+        document.getElementById('helpModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseHelp').addEventListener('click', () => {
+        document.getElementById('helpModal').classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
