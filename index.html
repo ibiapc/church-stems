@@ -830,6 +830,7 @@
       }
 
       try { localStorage.setItem('church_stems_server_url', url); } catch (_) {}
+      ensureAudioCtx();
 
       const btn = document.getElementById('btnUpload');
       const wrap = document.getElementById('jobProgressWrap');
@@ -893,7 +894,8 @@
       state.buffers = {};
 
       const msgEl = document.getElementById('jobMessage');
-      msgEl.textContent = 'Baixando faixas separadas para o navegador...';
+      const pctEl = document.getElementById('jobPercent');
+      const barEl = document.getElementById('jobProgressBar');
 
       const allEntries = {
         ...jobData.instruments,
@@ -904,20 +906,37 @@
         delete allEntries.drums;
       }
 
+      const entries = Object.entries(allEntries);
+      if (entries.length === 0) {
+        throw new Error('O servidor concluiu o processo, mas nenhuma faixa foi gerada.');
+      }
+
       let maxDur = 0;
-      await Promise.all(
-        Object.entries(allEntries).map(async ([key, path]) => {
-          const res = await fetch(`${baseUrl}${path}`);
+      for (let i = 0; i < entries.length; i++) {
+        const [key, path] = entries[i];
+        msgEl.textContent = `Baixando faixa ${i + 1}/${entries.length} (${key})...`;
+        const pct = Math.round(((i + 1) / entries.length) * 100);
+        pctEl.textContent = `${pct}%`;
+        barEl.style.width = `${pct}%`;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
+        try {
+          const res = await fetch(`${baseUrl}${path}`, { signal: controller.signal });
+          if (!res.ok) throw new Error(`Falha ao baixar ${key} (HTTP ${res.status})`);
           const arrBuf = await res.arrayBuffer();
           const audioBuf = await ctx.decodeAudioData(arrBuf);
           state.buffers[key] = audioBuf;
           if (audioBuf.duration > maxDur) maxDur = audioBuf.duration;
-        })
-      );
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
 
       state.duration = maxDur;
       document.getElementById('seekSlider').max = maxDur;
       document.getElementById('timeTotal').textContent = formatTime(maxDur);
+      msgEl.textContent = 'Todas as faixas carregadas e prontas!';
       renderDrumChannels();
       renderBandChannels();
       showToast('Todas as faixas foram carregadas no celular!', 'success');
