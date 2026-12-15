@@ -3,303 +3,877 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Church Stems Studio — Mixer &amp; EQ de Bateria</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Church Stems — Separador, Trigger &amp; EQ</title>
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0b0f19;
-      color: #e2e8f0;
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-elevated: #18181c;
+      --surface-hover: #202026;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #ffffff;
+      --accent-inv: #09090b;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 112px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      min-width: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pill-status.ok {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Toast */
+    .toast-box {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    .toast-box.visible {
+      display: block;
+    }
+
+    .toast-box.error {
+      border-color: #7f1d1d;
+      background: #1f0d10;
+      color: #fecaca;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card.elevated {
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, #16161a 0%, #111114 100%);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label, .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .row-2, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input[type="url"], input[type="text"] {
+      width: 100%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    input[type="url"]:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      appearance: none;
+      background: var(--accent);
+      color: var(--accent-inv);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-mini {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini.active-white {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    .btn-mini.active-mute {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
+
+    /* Chip / Segmented Groups */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    /* File Upload Drop */
+    .file-label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .file-label span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input {
+      accent-color: #ffffff;
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-wrap.visible {
+      display: flex;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-inv);
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* Sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      height: 6px;
-      border-radius: 9999px;
-      background: #1e293b;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
       outline: none;
     }
+
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #38bdf8;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--accent);
       cursor: pointer;
-      border: 2px solid #0f172a;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      border: 2px solid var(--bg);
     }
-    input[type="range"].eq-slider::-webkit-slider-thumb {
-      width: 15px;
-      height: 15px;
-      background: #f59e0b;
+
+    /* Channel Cards */
+    .channel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .tab-active {
-      background-color: #0284c7;
-      color: #ffffff;
+
+    .channel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .channel-card.dimmed {
+      opacity: 0.6;
+    }
+
+    .channel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .channel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .channel-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .channel-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vol-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      width: 46px;
+    }
+
+    .vol-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+      width: 40px;
+      text-align: right;
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 520px) {
+      .eq-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .eq-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eq-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .eq-head strong {
+      color: var(--text);
+    }
+
+    /* Footer Player */
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .footer-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .seek-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .player-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card ol {
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-card strong {
+      color: var(--text);
+    }
+
+    .hidden-input {
+      display: none;
     }
   </style>
 </head>
-<body class="min-h-screen pb-28">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-4 py-3">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
-          </svg>
-        </div>
-        <div class="truncate">
-          <h1 class="text-base font-bold text-white leading-tight truncate">Church Stems Studio</h1>
-          <p class="text-xs text-slate-400 truncate">Separador &amp; EQ de Bateria</p>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">CS</div>
+        <div class="brand-title">
+          <h1>Church Stems</h1>
+          <span>SEPARADOR, TRIGGER &amp; EQ</span>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnDemo" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
-          Modo Demo
-        </button>
-        <button id="btnHelp" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-          Ajuda
-        </button>
+      <div class="header-actions">
+        <span id="appVersion" class="pill-status">v1.5</span>
+        <button id="btnDemo" type="button" class="btn-secondary">Demo</button>
+        <button id="btnHelp" type="button" class="btn-secondary">Ajuda</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 pt-3 space-y-4">
-    <div class="flex justify-end -mb-2 px-1">
-      <span id="appVersion" class="text-[11px] font-mono text-slate-500 select-none">versão 1.3</span>
-    </div>
-    <!-- Toast Banner -->
-    <div id="toastBox" class="hidden rounded-xl px-4 py-3 text-sm font-medium border transition-all"></div>
+  <main>
+    <div id="toastBox" class="toast-box"></div>
 
-    <!-- Card 1: Conexão Colab + Upload -->
-    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-semibold text-slate-200">1. Servidor Google Colab &amp; Envio de Áudio</h2>
-        <span id="connBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-400">
-          <span id="connDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="connText">Não conectado</span>
-        </span>
+    <!-- CARD 1: SERVIDOR E ENVIO -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">1. Servidor Colab &amp; Envio</span>
+        <span id="connBadge" class="pill-status">DESCONECTADO</span>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input
-          id="serverUrlInput"
-          type="url"
-          placeholder="Cole o link do Colab (ex: https://xyz.trycloudflare.com)"
-          class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
-        />
-        <button id="btnTestConn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition shrink-0">
-          Testar Conexão
-        </button>
+      <div class="row-2">
+        <input id="serverUrlInput" type="url" placeholder="https://seu-link.trycloudflare.com" />
+        <button id="btnTestConn" type="button" class="btn-secondary">Testar Conexão</button>
       </div>
 
-      <div class="border-t border-slate-800 pt-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-          <label class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 hover:border-sky-500/60 cursor-pointer transition">
-            <svg class="w-5 h-5 text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-            <span id="fileNameLabel" class="text-sm text-slate-300 truncate">Selecionar gravação (.m4a, .mp3, .wav)</span>
-            <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
-          </label>
-          <button id="btnUpload" type="button" class="px-5 py-3 rounded-xl text-sm font-semibold bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition shrink-0">
-            Separar Faixas
-          </button>
-        </div>
+      <div class="field">
+        <label>Canais para Separar</label>
+        <div id="stemSelectionWrap" class="chip-wrap"></div>
+      </div>
 
-        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
-          <input id="chkSplitDrums" type="checkbox" checked class="w-4 h-4 rounded accent-sky-500" />
-          <span>Etapa 2: Subdividir bateria por peças (Bumbo, Caixa, Tons, Chimbal, Ride, Crash)</span>
+      <div class="row-2">
+        <label class="file-label">
+          <span id="fileNameLabel">Selecionar gravação (.m4a, .mp3, .wav)</span>
+          <input id="audioFileInput" type="file" accept="audio/*" class="hidden-input" />
         </label>
+        <button id="btnUpload" type="button" class="btn-primary">Separar Faixas</button>
+      </div>
 
-        <!-- Barra de Progresso do Job -->
-        <div id="jobProgressWrap" class="hidden space-y-1.5 pt-1">
-          <div class="flex justify-between text-xs text-slate-300">
-            <span id="jobMessage">Enviando áudio...</span>
-            <span id="jobPercent" class="font-semibold text-sky-400">0%</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-            <div id="jobProgressBar" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
+      <label class="check-row">
+        <input id="chkSplitDrums" type="checkbox" checked />
+        <span>Etapa 2: Subdividir bateria por peças (Bumbo, Caixa, Tons, Chimbal, Ride, Crash)</span>
+      </label>
+
+      <div id="jobProgressWrap" class="progress-wrap">
+        <div class="progress-meta">
+          <span id="jobMessage">Enviando áudio...</span>
+          <span id="jobPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="jobProgressBar" class="progress-fill"></div>
         </div>
       </div>
     </section>
 
-    <!-- Card 2: Mixer & EQ -->
-    <section id="mixerSection" class="space-y-4">
-      <!-- Tabs -->
-      <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl p-1.5">
-        <div class="flex gap-1.5 flex-1">
-          <button id="tabDrumsBtn" type="button" class="tab-active flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
-            Bateria &amp; EQ (6 Peças)
-          </button>
-          <button id="tabBandBtn" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
-            Banda Completa
-          </button>
-        </div>
+    <!-- TABS -->
+    <section id="mixerSection" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="tabs">
+        <button id="tabDrumsBtn" type="button" class="tab-btn active">Bateria (Trigger &amp; EQ)</button>
+        <button id="tabBandBtn" type="button" class="tab-btn">Banda Completa</button>
       </div>
 
-      <!-- Painel da Bateria -->
-      <div id="panelDrums" class="space-y-4">
-        <!-- Presets de Bateria -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Presets de Som da Bateria</h3>
-            <span id="activePresetLabel" class="text-xs font-medium text-amber-400">Original (Flat)</span>
+      <!-- PANEL 1: BATERIA -->
+      <div id="panelDrums" class="view-panel active">
+        <!-- ÁREA 1: DRUM TRIGGER -->
+        <div class="card elevated">
+          <div class="card-header">
+            <span class="card-title">Troca de Som (Drum Trigger)</span>
+            <span id="activeKitLabel" class="card-sub">Original (Sem Troca)</span>
           </div>
-          <div id="presetButtons" class="flex flex-wrap gap-2"></div>
+
+          <div id="kitButtons" class="chip-wrap"></div>
+
+          <div class="grid-2">
+            <div class="eq-box">
+              <div class="eq-head">
+                <span>Substituição (Kit Novo)</span>
+                <strong id="valTriggerMix">0%</strong>
+              </div>
+              <input id="triggerMixSlider" type="range" min="0" max="100" step="5" value="0" />
+            </div>
+            <div class="eq-box">
+              <div class="eq-head">
+                <span>Sensibilidade Detector</span>
+                <strong id="valTriggerSens">55%</strong>
+              </div>
+              <input id="triggerSensSlider" type="range" min="15" max="95" step="5" value="55" />
+            </div>
+          </div>
         </div>
 
-        <!-- Cards das Peças da Bateria -->
-        <div id="drumChannelsGrid" class="grid grid-cols-1 gap-3"></div>
+        <!-- ÁREA 2: EQUALIZAÇÃO -->
+        <div class="card-header" style="padding-bottom:6px;border-bottom:none;">
+          <span class="card-title">Equalização &amp; Punch por Peça</span>
+          <button id="btnResetEq" type="button" class="btn-mini">Zerar EQ</button>
+        </div>
+
+        <div id="drumChannelsGrid" class="channel-list"></div>
       </div>
 
-      <!-- Painel da Banda -->
-      <div id="panelBand" class="hidden space-y-3">
-        <div id="bandChannelsGrid" class="grid grid-cols-1 gap-3"></div>
+      <!-- PANEL 2: BANDA -->
+      <div id="panelBand" class="view-panel">
+        <div id="bandChannelsGrid" class="channel-list"></div>
       </div>
     </section>
   </main>
 
-  <!-- Player Fixo Inferior -->
-  <footer class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-4 py-3">
-    <div class="max-w-3xl mx-auto space-y-2">
-      <div class="flex items-center gap-3">
-        <span id="timeCurrent" class="text-xs font-mono text-slate-400 w-10">0:00</span>
-        <input id="seekSlider" type="range" min="0" max="100" step="0.1" value="0" class="flex-1" />
-        <span id="timeTotal" class="text-xs font-mono text-slate-400 w-10 text-right">0:00</span>
+  <footer>
+    <div class="footer-inner">
+      <div class="seek-row">
+        <span id="timeCurrent" style="width:36px;">0:00</span>
+        <input id="seekSlider" type="range" min="0" max="100" step="0.1" value="0" style="flex:1;" />
+        <span id="timeTotal" style="width:36px;text-align:right;">0:00</span>
       </div>
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button id="btnPlayPause" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">
-            <span id="playIcon">▶</span>
-            <span id="playLabel">Tocar</span>
-          </button>
-          <button id="btnStop" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">
-            Parar
-          </button>
+      <div class="player-actions">
+        <div class="player-left">
+          <button id="btnPlayPause" type="button" class="btn-primary">▶ Tocar</button>
+          <button id="btnStop" type="button" class="btn-secondary">Parar</button>
         </div>
-        <button id="btnExportWav" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-semibold transition">
-          Exportar Mix (.WAV)
-        </button>
+        <button id="btnExportWav" type="button" class="btn-secondary">Exportar Mix (.WAV)</button>
       </div>
     </div>
   </footer>
 
-  <!-- Modal de Ajuda -->
-  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Como usar com Google Colab</h3>
-        <button id="btnCloseHelp" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">&times;</button>
+  <!-- MODAL AJUDA -->
+  <div id="helpModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-header">
+        <span class="card-title">Como usar</span>
+        <button id="btnCloseHelp" type="button" class="btn-mini">Fechar</button>
       </div>
-      <ol class="text-sm text-slate-300 space-y-2.5 list-decimal list-inside">
-        <li>Abra o notebook <strong>colab_church_stems.ipynb</strong> no Google Colab e execute as células (com GPU T4 ativada).</li>
-        <li>No final da última célula, copie o link gerado (termina em <strong>.trycloudflare.com</strong>).</li>
-        <li>Cole esse link no campo <strong>URL do Servidor</strong> aqui no aplicativo e toque em <strong>Testar Conexão</strong>.</li>
-        <li>Envie a gravação do S25 Ultra, ajuste a bateria com os presets/EQ e clique em <strong>Exportar Mix (.WAV)</strong> antes de encerrar o Colab.</li>
+      <ol>
+        <li>Execute o notebook <strong>colab_church_stems.ipynb</strong> no Google Colab (GPU T4) e copie o link <strong>.trycloudflare.com</strong>.</li>
+        <li>Cole o link no topo, selecione os canais presentes na música (ex.: Vocais, Bateria e Piano) e envie a gravação.</li>
+        <li>Em <strong>Troca de Som (Drum Trigger)</strong>, escolha um Kit e aumente a <strong>Substituição</strong> para trocar o timbre captado pelo celular.</li>
+        <li>Logo abaixo, ajuste <strong>Graves, Médios, Agudos e Punch</strong> de forma independente e clique em <strong>Exportar Mix (.WAV)</strong>.</li>
       </ol>
-      <p class="text-xs text-slate-400">Dica: Você também pode clicar em <strong>Modo Demo</strong> para testar todos os equalizadores e presets sem precisar ligar o servidor.</p>
     </div>
   </div>
 
   <script>
-    // --- Configuração dos canais e presets ---
+    const SELECTABLE_STEMS = [
+      { id: 'vocals', label: 'Vocais', defaultOn: true },
+      { id: 'drums',  label: 'Bateria', defaultOn: true },
+      { id: 'piano',  label: 'Piano', defaultOn: true },
+      { id: 'bass',   label: 'Baixo', defaultOn: false },
+      { id: 'guitar', label: 'Violão', defaultOn: false },
+      { id: 'other',  label: 'Outros', defaultOn: false },
+    ];
+
     const DRUM_PIECES = [
-      { id: 'drums_kick', label: 'Bumbo (Kick)', color: 'text-rose-400', lowFreq: 80, midFreq: 400, highFreq: 3200 },
-      { id: 'drums_snare', label: 'Caixa (Snare)', color: 'text-amber-400', lowFreq: 180, midFreq: 900, highFreq: 4500 },
-      { id: 'drums_toms', label: 'Tons & Surdos', color: 'text-orange-400', lowFreq: 110, midFreq: 500, highFreq: 3500 },
-      { id: 'drums_hh', label: 'Chimbal (Hi-Hat)', color: 'text-cyan-400', lowFreq: 250, midFreq: 1800, highFreq: 8000 },
-      { id: 'drums_ride', label: 'Condução (Ride)', color: 'text-sky-400', lowFreq: 250, midFreq: 2200, highFreq: 7500 },
-      { id: 'drums_crash', label: 'Ataque (Crash)', color: 'text-indigo-400', lowFreq: 250, midFreq: 2000, highFreq: 8500 },
+      { id: 'drums_kick',  label: 'Bumbo (Kick)',     lowFreq: 80,  midFreq: 400,  highFreq: 3200, cooldown: 0.09 },
+      { id: 'drums_snare', label: 'Caixa (Snare)',    lowFreq: 180, midFreq: 900,  highFreq: 4500, cooldown: 0.09 },
+      { id: 'drums_toms',  label: 'Tons & Surdos',    lowFreq: 110, midFreq: 500,  highFreq: 3500, cooldown: 0.11 },
+      { id: 'drums_hh',    label: 'Chimbal (Hi-Hat)', lowFreq: 250, midFreq: 1800, highFreq: 8000, cooldown: 0.06 },
+      { id: 'drums_ride',  label: 'Condução (Ride)',  lowFreq: 250, midFreq: 2200, highFreq: 7500, cooldown: 0.08 },
+      { id: 'drums_crash', label: 'Ataque (Crash)',   lowFreq: 250, midFreq: 2000, highFreq: 8500, cooldown: 0.25 },
     ];
 
     const BAND_STEMS = [
-      { id: 'vocals', label: 'Vocais (Coral / Ministrante)', color: 'text-emerald-400' },
-      { id: 'bass', label: 'Baixo', color: 'text-purple-400' },
-      { id: 'piano', label: 'Piano / Teclado', color: 'text-sky-400' },
-      { id: 'guitar', label: 'Violão / Guitarra', color: 'text-amber-400' },
-      { id: 'other', label: 'Outros / Ambiência', color: 'text-slate-400' },
+      { id: 'vocals', label: 'Vocais (Coral / Ministrante)' },
+      { id: 'bass',   label: 'Baixo' },
+      { id: 'piano',  label: 'Piano / Teclado' },
+      { id: 'guitar', label: 'Violão / Guitarra' },
+      { id: 'other',  label: 'Outros / Ambiência' },
     ];
 
-    const DRUM_PRESETS = {
-      flat: {
-        name: 'Original (Flat)',
-        pieces: {
-          drums_kick:  { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
-          drums_snare: { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
-          drums_toms:  { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
-          drums_hh:    { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
-          drums_ride:  { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
-          drums_crash: { vol: 1.0, low: 0, mid: 0, high: 0, comp: 0 },
-        }
-      },
-      worship: {
-        name: 'Worship Punch',
-        pieces: {
-          drums_kick:  { vol: 1.25, low: 6, mid: -5, high: 4, comp: 70 },
-          drums_snare: { vol: 1.15, low: 2, mid: -3, high: 5, comp: 65 },
-          drums_toms:  { vol: 1.10, low: 4, mid: -4, high: 2, comp: 45 },
-          drums_hh:    { vol: 0.85, low: -8, mid: -2, high: 3, comp: 20 },
-          drums_ride:  { vol: 0.90, low: -8, mid: 0, high: 2, comp: 20 },
-          drums_crash: { vol: 0.85, low: -8, mid: -2, high: 1, comp: 30 },
-        }
-      },
-      gospel: {
-        name: 'Gospel Seco',
-        pieces: {
-          drums_kick:  { vol: 1.20, low: 5, mid: -6, high: 6, comp: 80 },
-          drums_snare: { vol: 1.20, low: 1, mid: -2, high: 6, comp: 80 },
-          drums_toms:  { vol: 1.05, low: 3, mid: -5, high: 4, comp: 60 },
-          drums_hh:    { vol: 0.95, low: -10, mid: 0, high: 4, comp: 30 },
-          drums_ride:  { vol: 0.85, low: -10, mid: -2, high: 2, comp: 25 },
-          drums_crash: { vol: 0.80, low: -10, mid: -3, high: 0, comp: 35 },
-        }
-      },
-      heavyKick: {
-        name: 'Bumbo Pesado',
-        pieces: {
-          drums_kick:  { vol: 1.40, low: 9, mid: -6, high: 3, comp: 85 },
-          drums_snare: { vol: 1.05, low: 2, mid: -2, high: 3, comp: 50 },
-          drums_toms:  { vol: 1.10, low: 5, mid: -3, high: 1, comp: 40 },
-          drums_hh:    { vol: 0.85, low: -6, mid: 0, high: 1, comp: 10 },
-          drums_ride:  { vol: 0.85, low: -6, mid: 0, high: 1, comp: 10 },
-          drums_crash: { vol: 0.80, low: -6, mid: 0, high: 0, comp: 15 },
-        }
-      },
-      cleanRoom: {
-        name: 'Sala Limpa (-Eco)',
-        pieces: {
-          drums_kick:  { vol: 1.15, low: 3, mid: -7, high: 4, comp: 55 },
-          drums_snare: { vol: 1.10, low: -2, mid: -5, high: 3, comp: 55 },
-          drums_toms:  { vol: 1.00, low: -2, mid: -6, high: 2, comp: 40 },
-          drums_hh:    { vol: 0.75, low: -12, mid: -4, high: 0, comp: 15 },
-          drums_ride:  { vol: 0.75, low: -12, mid: -4, high: 0, comp: 15 },
-          drums_crash: { vol: 0.70, low: -12, mid: -5, high: -2, comp: 20 },
-        }
-      }
+    const SOUND_KITS = {
+      original:    { name: 'Original (Sem Troca)' },
+      worshipKit:  { name: 'Estúdio Worship' },
+      dryFunkKit:  { name: 'Acústico Seco' },
+      tr808Kit:    { name: 'Eletrônico 808' },
+      arenaRock:   { name: 'Arena Rock' },
     };
 
-    // --- Estado da Aplicação ---
     const state = {
-      serverUrl: '',
       audioCtx: null,
       isPlaying: false,
       startTime: 0,
       pauseOffset: 0,
       duration: 0,
       rafId: null,
-      activePreset: 'flat',
-      buffers: {},   // id -> AudioBuffer
-      nodes: {},     // id -> { source, gain, low, mid, high, comp }
-      channels: {},  // id -> { vol, mute, solo, low, mid, high, comp }
+      selectedStems: new Set(['vocals', 'drums', 'piano']),
+      activeKit: 'original',
+      triggerMix: 0,
+      triggerSens: 55,
+      buffers: {},
+      detectedHits: {},
+      kitSamples: {},
+      nodes: {},
+      channels: {},
     };
 
     function initChannelDefaults() {
@@ -311,20 +885,11 @@
       });
     }
 
-    // --- Utilitários de UI ---
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
-      box.className = 'rounded-xl px-4 py-3 text-sm font-medium border transition-all ';
-      if (type === 'error') {
-        box.className += 'bg-rose-950/80 border-rose-700 text-rose-200';
-      } else if (type === 'success') {
-        box.className += 'bg-emerald-950/80 border-emerald-700 text-emerald-200';
-      } else {
-        box.className += 'bg-sky-950/80 border-sky-700 text-sky-200';
-      }
-      box.classList.remove('hidden');
-      setTimeout(() => box.classList.add('hidden'), 5000);
+      box.className = 'toast-box visible' + (type === 'error' ? ' error' : '');
+      setTimeout(() => box.classList.remove('visible'), 5000);
     }
 
     function formatTime(sec) {
@@ -335,37 +900,168 @@
     }
 
     function setConnectionStatus(ok, text) {
-      const dot = document.getElementById('connDot');
-      const label = document.getElementById('connText');
       const badge = document.getElementById('connBadge');
-      label.textContent = text;
-      if (ok) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-950 text-emerald-300 border border-emerald-700/50';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-950 text-rose-300 border border-rose-700/50';
-      }
+      badge.textContent = text.toUpperCase();
+      badge.className = ok ? 'pill-status ok' : 'pill-status';
     }
 
-    // --- Renderização dos Cards de Canal ---
-    function renderPresets() {
-      const wrap = document.getElementById('presetButtons');
+    // --- Detector de Transientes ---
+    function detectDrumHits(buffer, cooldownSec, sensitivityPct) {
+      if (!buffer) return [];
+      const data = buffer.getChannelData(0);
+      const sr = buffer.sampleRate;
+      const winSize = Math.floor(sr * 0.005);
+      const energies = [];
+      let maxEnergy = 0;
+
+      for (let i = 0; i < data.length; i += winSize) {
+        let peak = 0;
+        const end = Math.min(i + winSize, data.length);
+        for (let j = i; j < end; j++) {
+          const abs = Math.abs(data[j]);
+          if (abs > peak) peak = abs;
+        }
+        energies.push(peak);
+        if (peak > maxEnergy) maxEnergy = peak;
+      }
+
+      if (maxEnergy < 0.01) return [];
+      const normFactor = 1.0 - (sensitivityPct / 100);
+      const threshold = Math.max(0.015, maxEnergy * (0.06 + normFactor * 0.42));
+
+      const hits = [];
+      let lastHitTime = -999;
+
+      for (let w = 1; w < energies.length - 1; w++) {
+        const e = energies[w];
+        if (e >= threshold && e >= energies[w - 1] && e > energies[w + 1] * 0.95) {
+          const t = (w * winSize) / sr;
+          if (t - lastHitTime >= cooldownSec) {
+            hits.push({ time: t, velocity: Math.min(1.0, Math.max(0.25, e / maxEnergy)) });
+            lastHitTime = t;
+          }
+        }
+      }
+      return hits;
+    }
+
+    function recomputeAllDrumHits() {
+      DRUM_PIECES.forEach(p => {
+        state.detectedHits[p.id] = state.buffers[p.id]
+          ? detectDrumHits(state.buffers[p.id], p.cooldown, state.triggerSens)
+          : [];
+      });
+    }
+
+    // --- Síntese dos Kits de Bateria ---
+    function getKitSampleBuffer(ctx, kitId, pieceId) {
+      const cacheKey = `${kitId}_${pieceId}`;
+      if (state.kitSamples[cacheKey]) return state.kitSamples[cacheKey];
+
+      const sr = ctx.sampleRate;
+      const dur = pieceId === 'drums_crash' ? 1.8 : (kitId === 'tr808Kit' && pieceId === 'drums_kick' ? 0.85 : 0.48);
+      const buf = ctx.createBuffer(2, Math.floor(sr * dur), sr);
+      const L = buf.getChannelData(0);
+      const R = buf.getChannelData(1);
+
+      for (let i = 0; i < L.length; i++) {
+        const t = i / sr;
+        let v = 0;
+
+        if (pieceId === 'drums_kick') {
+          if (kitId === 'worshipKit') {
+            const f = 52 + 130 * Math.exp(-t * 32);
+            v = (Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 6.5) * 0.9 + (Math.random() * 2 - 1) * Math.exp(-t * 140) * 0.25) * 0.95;
+          } else if (kitId === 'dryFunkKit') {
+            v = Math.sin(2 * Math.PI * (65 + 140 * Math.exp(-t * 48)) * t) * Math.exp(-t * 14) * 0.9;
+          } else if (kitId === 'tr808Kit') {
+            v = Math.tanh(Math.sin(2 * Math.PI * (43 + 110 * Math.exp(-t * 35)) * t) * 1.6) * Math.exp(-t * 3.2) * 0.9;
+          } else {
+            const f = 55 + 160 * Math.exp(-t * 38);
+            v = (Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 7.5) + Math.sin(2 * Math.PI * 2800 * t) * Math.exp(-t * 95) * 0.35) * 0.95;
+          }
+        } else if (pieceId === 'drums_snare') {
+          if (kitId === 'worshipKit') {
+            v = (Math.sin(2 * Math.PI * 185 * t) * Math.exp(-t * 14) * 0.45 + (Math.random() * 2 - 1) * Math.exp(-t * 9.5) * 0.65) * 0.9;
+          } else if (kitId === 'dryFunkKit') {
+            v = (Math.sin(2 * Math.PI * 240 * t) * Math.exp(-t * 28) * 0.45 + (Math.random() * 2 - 1) * Math.exp(-t * 22) * 0.65) * 0.85;
+          } else if (kitId === 'tr808Kit') {
+            const snap = Math.sin(2 * Math.PI * 330 * Math.exp(-t * 12) * t) * Math.exp(-t * 24);
+            const clap = (Math.random() * 2 - 1) * Math.exp(-t * 16) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 65 * t));
+            v = (snap * 0.35 + clap * 0.7) * 0.85;
+          } else {
+            v = (Math.sin(2 * Math.PI * 165 * t) * Math.exp(-t * 10) * 0.5 + (Math.random() * 2 - 1) * Math.exp(-t * 6.5) * 0.7) * 0.95;
+          }
+        } else if (pieceId === 'drums_toms') {
+          const base = kitId === 'dryFunkKit' ? 145 : (kitId === 'tr808Kit' ? 110 : 120);
+          const decay = kitId === 'dryFunkKit' ? 14 : 6.5;
+          v = Math.sin(2 * Math.PI * (base + 65 * Math.exp(-t * 18)) * t) * Math.exp(-t * decay) * 0.85;
+        } else if (pieceId === 'drums_hh') {
+          const decay = kitId === 'tr808Kit' ? 35 : (kitId === 'dryFunkKit' ? 50 : 28);
+          v = (Math.sin(2 * Math.PI * 5200 * t) * 0.25 + (Math.random() * 2 - 1) * 0.75) * Math.exp(-t * decay) * 0.6;
+        } else if (pieceId === 'drums_ride') {
+          v = Math.sin(2 * Math.PI * 2950 * t) * Math.exp(-t * 9) * 0.35 + (Math.random() * 2 - 1) * Math.exp(-t * 5.5) * 0.35;
+        } else if (pieceId === 'drums_crash') {
+          v = ((Math.random() * 2 - 1) * 0.85 + Math.sin(2 * Math.PI * 4100 * t) * 0.15) * Math.exp(-t * 2.1) * 0.7;
+        }
+
+        L[i] = v;
+        R[i] = v;
+      }
+
+      state.kitSamples[cacheKey] = buf;
+      return buf;
+    }
+
+    // --- Renderização ---
+    function renderStemSelection() {
+      const wrap = document.getElementById('stemSelectionWrap');
       wrap.innerHTML = '';
-      Object.entries(DRUM_PRESETS).forEach(([key, preset]) => {
+      SELECTABLE_STEMS.forEach(s => {
+        const active = state.selectedStems.has(s.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        const isActive = state.activePreset === key;
-        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-          isActive
-            ? 'bg-amber-500 text-slate-950 border-amber-400'
-            : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-500/60'
-        }`;
-        btn.textContent = preset.name;
-        btn.addEventListener('click', () => applyDrumPreset(key));
+        btn.className = `chip-btn${active ? ' active' : ''}`;
+        btn.textContent = s.label;
+        btn.addEventListener('click', () => {
+          if (state.selectedStems.has(s.id)) {
+            if (state.selectedStems.size === 1) {
+              showToast('Selecione pelo menos 1 canal.', 'error');
+              return;
+            }
+            state.selectedStems.delete(s.id);
+          } else {
+            state.selectedStems.add(s.id);
+          }
+          const chkDrums = document.getElementById('chkSplitDrums');
+          chkDrums.disabled = !state.selectedStems.has('drums');
+          if (!state.selectedStems.has('drums')) chkDrums.checked = false;
+          renderStemSelection();
+        });
         wrap.appendChild(btn);
       });
-      document.getElementById('activePresetLabel').textContent = DRUM_PRESETS[state.activePreset]?.name || 'Personalizado';
+    }
+
+    function renderSoundKits() {
+      const wrap = document.getElementById('kitButtons');
+      wrap.innerHTML = '';
+      Object.entries(SOUND_KITS).forEach(([key, kit]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip-btn${state.activeKit === key ? ' active' : ''}`;
+        btn.textContent = kit.name;
+        btn.addEventListener('click', () => {
+          state.activeKit = key;
+          if (key === 'original') state.triggerMix = 0;
+          else if (state.triggerMix === 0) state.triggerMix = 85;
+          document.getElementById('triggerMixSlider').value = state.triggerMix;
+          document.getElementById('valTriggerMix').textContent = `${state.triggerMix}%`;
+          renderSoundKits();
+          if (state.isPlaying) startPlayback();
+        });
+        wrap.appendChild(btn);
+      });
+      document.getElementById('activeKitLabel').textContent = SOUND_KITS[state.activeKit]?.name || 'Original';
     }
 
     function renderDrumChannels() {
@@ -374,40 +1070,41 @@
       DRUM_PIECES.forEach(piece => {
         const ch = state.channels[piece.id];
         const hasAudio = Boolean(state.buffers[piece.id]);
+        const hitsCount = (state.detectedHits[piece.id] || []).length;
         const card = document.createElement('div');
-        card.className = `bg-slate-900/90 border ${hasAudio ? 'border-slate-700' : 'border-slate-800/70 opacity-75'} rounded-2xl p-4 space-y-3`;
+        card.className = `channel-card${hasAudio ? '' : ' dimmed'}`;
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-bold ${piece.color}">${piece.label}</span>
-              ${!hasAudio ? '<span class="text-[11px] text-slate-500">(sem áudio carregado)</span>' : ''}
+          <div class="channel-top">
+            <div class="channel-title-wrap">
+              <span class="channel-name">${piece.label}</span>
+              <span class="channel-badge">${hasAudio ? `${hitsCount} batidas` : 'sem áudio'}</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button data-action="mute" data-id="${piece.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.mute ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">M</button>
-              <button data-action="solo" data-id="${piece.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.solo ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">S</button>
+            <div style="display:flex;gap:6px;">
+              <button data-action="mute" data-id="${piece.id}" type="button" class="btn-mini${ch.mute ? ' active-mute' : ''}">M</button>
+              <button data-action="solo" data-id="${piece.id}" type="button" class="btn-mini${ch.solo ? ' active-white' : ''}">S</button>
             </div>
           </div>
-          <div class="flex items-center gap-3">
-            <span class="text-xs text-slate-400 w-14">Volume</span>
-            <input data-param="vol" data-id="${piece.id}" type="range" min="0" max="1.5" step="0.01" value="${ch.vol}" class="flex-1" />
-            <span id="val-vol-${piece.id}" class="text-xs font-mono text-slate-300 w-11 text-right">${Math.round(ch.vol * 100)}%</span>
+          <div class="vol-row">
+            <span class="vol-label">VOL</span>
+            <input data-param="vol" data-id="${piece.id}" type="range" min="0" max="1.5" step="0.01" value="${ch.vol}" style="flex:1;" />
+            <span id="val-vol-${piece.id}" class="vol-val">${Math.round(ch.vol * 100)}%</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 border-t border-slate-800/80">
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Graves</span><span id="val-low-${piece.id}">${ch.low > 0 ? '+' : ''}${ch.low}dB</span></div>
-              <input data-param="low" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.low}" class="w-full eq-slider" />
+          <div class="eq-grid">
+            <div class="eq-box">
+              <div class="eq-head"><span>GRAVES</span><strong id="val-low-${piece.id}">${ch.low > 0 ? '+' : ''}${ch.low}dB</strong></div>
+              <input data-param="low" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.low}" />
             </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Médios</span><span id="val-mid-${piece.id}">${ch.mid > 0 ? '+' : ''}${ch.mid}dB</span></div>
-              <input data-param="mid" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.mid}" class="w-full eq-slider" />
+            <div class="eq-box">
+              <div class="eq-head"><span>MÉDIOS</span><strong id="val-mid-${piece.id}">${ch.mid > 0 ? '+' : ''}${ch.mid}dB</strong></div>
+              <input data-param="mid" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.mid}" />
             </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Agudos</span><span id="val-high-${piece.id}">${ch.high > 0 ? '+' : ''}${ch.high}dB</span></div>
-              <input data-param="high" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.high}" class="w-full eq-slider" />
+            <div class="eq-box">
+              <div class="eq-head"><span>AGUDOS</span><strong id="val-high-${piece.id}">${ch.high > 0 ? '+' : ''}${ch.high}dB</strong></div>
+              <input data-param="high" data-id="${piece.id}" type="range" min="-12" max="12" step="1" value="${ch.high}" />
             </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Punch</span><span id="val-comp-${piece.id}">${ch.comp}%</span></div>
-              <input data-param="comp" data-id="${piece.id}" type="range" min="0" max="100" step="5" value="${ch.comp}" class="w-full eq-slider" />
+            <div class="eq-box">
+              <div class="eq-head"><span>PUNCH</span><strong id="val-comp-${piece.id}">${ch.comp}%</strong></div>
+              <input data-param="comp" data-id="${piece.id}" type="range" min="0" max="100" step="5" value="${ch.comp}" />
             </div>
           </div>
         `;
@@ -422,37 +1119,35 @@
         const ch = state.channels[stem.id];
         const hasAudio = Boolean(state.buffers[stem.id]);
         const card = document.createElement('div');
-        card.className = `bg-slate-900/90 border ${hasAudio ? 'border-slate-700' : 'border-slate-800/70 opacity-75'} rounded-2xl p-4 space-y-2.5`;
+        card.className = `channel-card${hasAudio ? '' : ' dimmed'}`;
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-bold ${stem.color}">${stem.label}</span>
-              ${!hasAudio ? '<span class="text-[11px] text-slate-500">(sem áudio carregado)</span>' : ''}
+          <div class="channel-top">
+            <div class="channel-title-wrap">
+              <span class="channel-name">${stem.label}</span>
+              <span class="channel-badge">${hasAudio ? 'carregado' : 'não carregado'}</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button data-action="mute" data-id="${stem.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.mute ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-800 text-slate-300 border-slate-700'}">M</button>
-              <button data-action="solo" data-id="${stem.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${ch.solo ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">S</button>
+            <div style="display:flex;gap:6px;">
+              <button data-action="mute" data-id="${stem.id}" type="button" class="btn-mini${ch.mute ? ' active-mute' : ''}">M</button>
+              <button data-action="solo" data-id="${stem.id}" type="button" class="btn-mini${ch.solo ? ' active-white' : ''}">S</button>
             </div>
           </div>
-          <div class="flex items-center gap-3">
-            <span class="text-xs text-slate-400 w-14">Volume</span>
-            <input data-param="vol" data-id="${stem.id}" type="range" min="0" max="1.5" step="0.01" value="${ch.vol}" class="flex-1" />
-            <span id="val-vol-${stem.id}" class="text-xs font-mono text-slate-300 w-11 text-right">${Math.round(ch.vol * 100)}%</span>
+          <div class="vol-row">
+            <span class="vol-label">VOL</span>
+            <input data-param="vol" data-id="${stem.id}" type="range" min="0" max="1.5" step="0.01" value="${ch.vol}" style="flex:1;" />
+            <span id="val-vol-${stem.id}" class="vol-val">${Math.round(ch.vol * 100)}%</span>
           </div>
         `;
         grid.appendChild(card);
       });
     }
 
-    // --- Motor de Áudio (Web Audio API) ---
+    // --- Web Audio Engine ---
     function ensureAudioCtx() {
       if (!state.audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         state.audioCtx = new Ctx();
       }
-      if (state.audioCtx.state === 'suspended') {
-        state.audioCtx.resume();
-      }
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
       return state.audioCtx;
     }
 
@@ -470,15 +1165,17 @@
       if (!nodeSet || !state.audioCtx) return;
       const now = state.audioCtx.currentTime;
       nodeSet.gain.gain.setTargetAtTime(computeEffectiveGain(id), now, 0.015);
+      if (nodeSet.origGain && nodeSet.trigGain) {
+        const mix = state.activeKit === 'original' ? 0 : state.triggerMix / 100;
+        nodeSet.origGain.gain.setTargetAtTime(1 - mix, now, 0.015);
+        nodeSet.trigGain.gain.setTargetAtTime(mix, now, 0.015);
+      }
       if (nodeSet.low) nodeSet.low.gain.setTargetAtTime(ch.low, now, 0.015);
       if (nodeSet.mid) nodeSet.mid.gain.setTargetAtTime(ch.mid, now, 0.015);
       if (nodeSet.high) nodeSet.high.gain.setTargetAtTime(ch.high, now, 0.015);
       if (nodeSet.comp) {
-        // Mapeia Punch (0-100%) para threshold (-5dB a -32dB) e ratio (1 a 8)
-        const thresh = -5 - (ch.comp / 100) * 27;
-        const ratio = 1 + (ch.comp / 100) * 7;
-        nodeSet.comp.threshold.setTargetAtTime(thresh, now, 0.02);
-        nodeSet.comp.ratio.setTargetAtTime(ratio, now, 0.02);
+        nodeSet.comp.threshold.setTargetAtTime(-5 - (ch.comp / 100) * 27, now, 0.02);
+        nodeSet.comp.ratio.setTargetAtTime(1 + (ch.comp / 100) * 7, now, 0.02);
       }
     }
 
@@ -486,16 +1183,23 @@
       Object.keys(state.nodes).forEach(applyAudioNodeParams);
     }
 
-    function buildChainForChannel(ctx, destination, id, buffer, offset) {
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-
+    function buildChainForChannel(ctx, destination, id, buffer, offset, ctxStartTime) {
       const ch = state.channels[id];
       const gain = ctx.createGain();
       gain.gain.value = computeEffectiveGain(id);
 
       const pieceMeta = DRUM_PIECES.find(p => p.id === id);
       if (pieceMeta) {
+        const origSource = ctx.createBufferSource();
+        origSource.buffer = buffer;
+
+        const mix = state.activeKit === 'original' ? 0 : state.triggerMix / 100;
+        const origGain = ctx.createGain();
+        origGain.gain.value = 1 - mix;
+
+        const trigGain = ctx.createGain();
+        trigGain.gain.value = mix;
+
         const low = ctx.createBiquadFilter();
         low.type = 'lowshelf';
         low.frequency.value = pieceMeta.lowFreq;
@@ -518,20 +1222,43 @@
         comp.attack.value = 0.005;
         comp.release.value = 0.12;
 
-        source.connect(low);
+        origSource.connect(origGain);
+        origGain.connect(low);
+        trigGain.connect(low);
         low.connect(mid);
         mid.connect(high);
         high.connect(comp);
         comp.connect(gain);
         gain.connect(destination);
 
-        source.start(0, offset);
-        return { source, gain, low, mid, high, comp };
+        origSource.start(ctxStartTime, offset);
+
+        const trigSources = [];
+        if (state.activeKit !== 'original' && mix > 0) {
+          const sampleBuf = getKitSampleBuffer(ctx, state.activeKit, id);
+          const hits = state.detectedHits[id] || [];
+          hits.forEach(hit => {
+            if (hit.time >= offset) {
+              const sNode = ctx.createBufferSource();
+              sNode.buffer = sampleBuf;
+              const velGain = ctx.createGain();
+              velGain.gain.value = hit.velocity;
+              sNode.connect(velGain);
+              velGain.connect(trigGain);
+              sNode.start(ctxStartTime + (hit.time - offset));
+              trigSources.push(sNode);
+            }
+          });
+        }
+
+        return { origSource, trigSources, origGain, trigGain, gain, low, mid, high, comp };
       } else {
-        source.connect(gain);
+        const origSource = ctx.createBufferSource();
+        origSource.buffer = buffer;
+        origSource.connect(gain);
         gain.connect(destination);
-        source.start(0, offset);
-        return { source, gain };
+        origSource.start(ctxStartTime, offset);
+        return { origSource, trigSources: [], gain };
       }
     }
 
@@ -541,7 +1268,8 @@
         state.rafId = null;
       }
       Object.values(state.nodes).forEach(n => {
-        try { n.source.stop(); } catch (_) {}
+        try { n.origSource.stop(); } catch (_) {}
+        (n.trigSources || []).forEach(s => { try { s.stop(); } catch (_) {} });
       });
       state.nodes = {};
       state.isPlaying = false;
@@ -550,29 +1278,28 @@
         document.getElementById('seekSlider').value = 0;
         document.getElementById('timeCurrent').textContent = '0:00';
       }
-      document.getElementById('playIcon').textContent = '▶';
-      document.getElementById('playLabel').textContent = 'Tocar';
+      document.getElementById('btnPlayPause').textContent = '▶ Tocar';
     }
 
     function startPlayback() {
       const keys = Object.keys(state.buffers);
       if (keys.length === 0) {
-        showToast('Carregue um áudio pelo Colab ou clique em "Modo Demo" para testar.', 'error');
+        showToast('Carregue um áudio pelo Colab ou toque em "Demo" para testar.', 'error');
         return;
       }
       const ctx = ensureAudioCtx();
       stopPlayback(false);
 
       const offset = Math.min(state.pauseOffset, Math.max(0, state.duration - 0.05));
-      state.startTime = ctx.currentTime - offset;
+      const now = ctx.currentTime;
+      state.startTime = now - offset;
 
       keys.forEach(id => {
-        state.nodes[id] = buildChainForChannel(ctx, ctx.destination, id, state.buffers[id], offset);
+        state.nodes[id] = buildChainForChannel(ctx, ctx.destination, id, state.buffers[id], offset, now);
       });
 
       state.isPlaying = true;
-      document.getElementById('playIcon').textContent = '⏸';
-      document.getElementById('playLabel').textContent = 'Pausar';
+      document.getElementById('btnPlayPause').textContent = '⏸ Pausar';
 
       const tick = () => {
         if (!state.isPlaying) return;
@@ -589,43 +1316,21 @@
       state.rafId = requestAnimationFrame(tick);
     }
 
-    function applyDrumPreset(presetKey) {
-      const preset = DRUM_PRESETS[presetKey];
-      if (!preset) return;
-      state.activePreset = presetKey;
-      Object.entries(preset.pieces).forEach(([id, vals]) => {
-        Object.assign(state.channels[id], vals);
-        applyAudioNodeParams(id);
-      });
-      renderPresets();
-      renderDrumChannels();
-    }
-
-    // --- Exportação WAV Offline ---
+    // --- Exportação WAV ---
     function audioBufferToWav(buffer) {
       const numChannels = buffer.numberOfChannels;
       const sampleRate = buffer.sampleRate;
       const length = buffer.length * numChannels * 2;
       const arrayBuffer = new ArrayBuffer(44 + length);
       const view = new DataView(arrayBuffer);
-
       const writeStr = (offset, str) => {
         for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
       };
-
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + length, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, numChannels, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * numChannels * 2, true);
-      view.setUint16(32, numChannels * 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, length, true);
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + length, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true); view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true); view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true); writeStr(36, 'data'); view.setUint32(40, length, true);
 
       const channels = [];
       for (let i = 0; i < numChannels; i++) channels.push(buffer.getChannelData(i));
@@ -646,87 +1351,79 @@
         showToast('Nenhuma faixa carregada para exportar.', 'error');
         return;
       }
-      showToast('Renderizando mix final em WAV...', 'info');
+      showToast('Renderizando mix final em WAV...');
       const sampleRate = state.buffers[keys[0]].sampleRate;
       const totalSamples = Math.ceil(state.duration * sampleRate);
       const offline = new OfflineAudioContext(2, totalSamples, sampleRate);
+      state.kitSamples = {};
 
       keys.forEach(id => {
-        buildChainForChannel(offline, offline.destination, id, state.buffers[id], 0);
+        buildChainForChannel(offline, offline.destination, id, state.buffers[id], 0, 0);
       });
 
       const rendered = await offline.startRendering();
+      state.kitSamples = {};
       const wavBlob = audioBufferToWav(rendered);
       const url = URL.createObjectURL(wavBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'church_mix_equalizado.wav';
+      a.download = 'church_mix_final.wav';
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      showToast('Arquivo church_mix_equalizado.wav baixado!', 'success');
+      showToast('Arquivo church_mix_final.wav baixado!');
     }
 
-    // --- Modo Demo (Sintetizador de Bateria + Banda) ---
+    // --- Modo Demo ---
     function loadDemoTracks() {
       stopPlayback(true);
       const ctx = ensureAudioCtx();
       const sr = ctx.sampleRate;
       const bpm = 76;
       const beatSec = 60 / bpm;
-      const duration = beatSec * 8; // 2 compassos de groove worship
+      const duration = beatSec * 8;
       const totalSamples = Math.floor(sr * duration);
 
       const makeBuffer = (fn) => {
         const buf = ctx.createBuffer(2, totalSamples, sr);
-        const L = buf.getChannelData(0);
-        const R = buf.getChannelData(1);
-        fn(L, R, sr, beatSec);
+        fn(buf.getChannelData(0), buf.getChannelData(1), sr, beatSec);
         return buf;
       };
 
-      // Bumbo
+      state.buffers = {};
       state.buffers.drums_kick = makeBuffer((L, R, sr, beat) => {
         [0, 1.5, 2, 4, 5.5, 6].forEach(b => {
           const start = Math.floor(b * beat * sr);
           for (let i = 0; i < sr * 0.35 && start + i < L.length; i++) {
             const t = i / sr;
-            const freq = 55 + 95 * Math.exp(-t * 28);
-            const env = Math.exp(-t * 9);
-            const val = Math.sin(2 * Math.PI * freq * t) * env * 0.7;
+            const val = Math.sin(2 * Math.PI * (55 + 95 * Math.exp(-t * 28)) * t) * Math.exp(-t * 9) * 0.7;
             L[start + i] += val; R[start + i] += val;
           }
         });
       });
 
-      // Caixa
       state.buffers.drums_snare = makeBuffer((L, R, sr, beat) => {
         [1, 3, 5, 7].forEach(b => {
           const start = Math.floor(b * beat * sr);
           for (let i = 0; i < sr * 0.25 && start + i < L.length; i++) {
             const t = i / sr;
-            const body = Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 18);
-            const noise = (Math.random() * 2 - 1) * Math.exp(-t * 14);
-            const val = (body * 0.4 + noise * 0.45) * 0.6;
+            const val = (Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 18) * 0.4 + (Math.random() * 2 - 1) * Math.exp(-t * 14) * 0.45) * 0.6;
             L[start + i] += val; R[start + i] += val;
           }
         });
       });
 
-      // Chimbal
       state.buffers.drums_hh = makeBuffer((L, R, sr, beat) => {
         for (let b = 0; b < 8; b += 0.5) {
           const start = Math.floor(b * beat * sr);
           for (let i = 0; i < sr * 0.08 && start + i < L.length; i++) {
-            const t = i / sr;
-            const val = (Math.random() * 2 - 1) * Math.exp(-t * 45) * 0.22;
+            const val = (Math.random() * 2 - 1) * Math.exp(-(i / sr) * 45) * 0.22;
             L[start + i] += val; R[start + i] += val * 0.85;
           }
         }
       });
 
-      // Tons
       state.buffers.drums_toms = makeBuffer((L, R, sr, beat) => {
         [3.5, 7.25, 7.5].forEach((b, idx) => {
           const start = Math.floor(b * beat * sr);
@@ -739,45 +1436,28 @@
         });
       });
 
-      // Ride & Crash
       state.buffers.drums_ride = makeBuffer((L, R, sr, beat) => {
         for (let b = 0; b < 8; b += 1) {
           const start = Math.floor(b * beat * sr);
           for (let i = 0; i < sr * 0.4 && start + i < L.length; i++) {
             const t = i / sr;
-            const ping = Math.sin(2 * Math.PI * 3100 * t) * Math.exp(-t * 12) * 0.08;
-            const wash = (Math.random() * 2 - 1) * Math.exp(-t * 8) * 0.1;
-            L[start + i] += ping + wash; R[start + i] += ping + wash;
+            const val = Math.sin(2 * Math.PI * 3100 * t) * Math.exp(-t * 12) * 0.08 + (Math.random() * 2 - 1) * Math.exp(-t * 8) * 0.1;
+            L[start + i] += val; R[start + i] += val;
           }
         }
       });
 
       state.buffers.drums_crash = makeBuffer((L, R, sr) => {
         for (let i = 0; i < sr * 1.6 && i < L.length; i++) {
-          const t = i / sr;
-          const val = (Math.random() * 2 - 1) * Math.exp(-t * 2.2) * 0.25;
+          const val = (Math.random() * 2 - 1) * Math.exp(-(i / sr) * 2.2) * 0.25;
           L[i] += val; R[i] += val;
         }
-      });
-
-      // Baixo + Piano Pad simples
-      state.buffers.bass = makeBuffer((L, R, sr, beat) => {
-        const notes = [65.41, 65.41, 49.0, 49.0, 55.0, 55.0, 43.65, 43.65];
-        notes.forEach((freq, idx) => {
-          const start = Math.floor(idx * beat * sr);
-          for (let i = 0; i < beat * sr && start + i < L.length; i++) {
-            const t = i / sr;
-            const val = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 2) * 0.35;
-            L[start + i] += val; R[start + i] += val;
-          }
-        });
       });
 
       state.buffers.piano = makeBuffer((L, R, sr) => {
         [261.63, 329.63, 392.0].forEach(freq => {
           for (let i = 0; i < L.length; i++) {
-            const t = i / sr;
-            const val = Math.sin(2 * Math.PI * freq * t) * 0.07;
+            const val = Math.sin(2 * Math.PI * freq * (i / sr)) * 0.07;
             L[i] += val; R[i] += val;
           }
         });
@@ -786,15 +1466,15 @@
       state.duration = duration;
       document.getElementById('seekSlider').max = duration;
       document.getElementById('timeTotal').textContent = formatTime(duration);
+      recomputeAllDrumHits();
       renderDrumChannels();
       renderBandChannels();
-      showToast('Modo Demo carregado! Aperte Tocar e teste os presets da bateria.', 'success');
+      showToast('Modo Demo carregado! Teste os Kits do Drum Trigger e o EQ.');
     }
 
-    // --- Comunicação com o Servidor Colab ---
+    // --- Servidor Colab ---
     function getCleanServerUrl() {
-      const raw = document.getElementById('serverUrlInput').value.trim();
-      return raw.replace(/\/+$/, '');
+      return document.getElementById('serverUrlInput').value.trim().replace(/\/+$/, '');
     }
 
     async function testServerConnection() {
@@ -809,13 +1489,13 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.status === 'ok') {
-          setConnectionStatus(true, 'Conectado ao Colab');
-          showToast('Conectado ao servidor Colab com sucesso!', 'success');
+          setConnectionStatus(true, 'CONECTADO');
+          showToast('Conectado ao servidor Colab com sucesso!');
         } else {
           throw new Error('Resposta inesperada');
         }
       } catch (err) {
-        setConnectionStatus(false, 'Erro na conexão');
+        setConnectionStatus(false, 'ERRO CONEXÃO');
         showToast(`Não foi possível conectar: ${err.message}`, 'error');
       }
     }
@@ -842,7 +1522,7 @@
       const pctEl = document.getElementById('jobPercent');
 
       btn.disabled = true;
-      wrap.classList.remove('hidden');
+      wrap.classList.add('visible');
       bar.style.width = '5%';
       pctEl.textContent = '5%';
       msgEl.textContent = 'Enviando áudio para o Colab...';
@@ -850,14 +1530,14 @@
       const form = new FormData();
       form.append('file', fileInput.files[0]);
       form.append('split_drums', document.getElementById('chkSplitDrums').checked ? 'true' : 'false');
+      form.append('selected_stems', Array.from(state.selectedStems).join(','));
 
       try {
         const res = await fetch(`${url}/api/separate`, { method: 'POST', body: form });
         if (!res.ok) throw new Error(`Erro no upload (HTTP ${res.status})`);
         const job = await res.json();
-        setConnectionStatus(true, 'Processando...');
+        setConnectionStatus(true, 'PROCESSANDO');
 
-        // Polling de status
         const poll = setInterval(async () => {
           try {
             const stRes = await fetch(`${url}/api/jobs/${job.job_id}`);
@@ -872,17 +1552,17 @@
               clearInterval(poll);
               await loadStemsFromServer(url, st);
               btn.disabled = false;
-              setConnectionStatus(true, 'Faixas carregadas');
+              setConnectionStatus(true, 'FAIXAS PRONTAS');
             } else if (st.status === 'failed') {
               clearInterval(poll);
               btn.disabled = false;
-              setConnectionStatus(false, 'Falha no Colab');
+              setConnectionStatus(false, 'FALHA COLAB');
               showToast(st.error || 'Erro ao separar faixas.', 'error');
             }
           } catch (pollErr) {
             clearInterval(poll);
             btn.disabled = false;
-            setConnectionStatus(false, 'Erro no download');
+            setConnectionStatus(false, 'ERRO DOWNLOAD');
             showToast(`Erro ao baixar faixas: ${pollErr.message}`, 'error');
           }
         }, 2000);
@@ -905,14 +1585,13 @@
         ...jobData.instruments,
         ...jobData.drum_pieces,
       };
-      // Se tiver peças separadas da bateria, não carrega o stem 'drums' somado para evitar duplicar o som
       if (Object.keys(jobData.drum_pieces || {}).length > 0) {
         delete allEntries.drums;
       }
 
       const entries = Object.entries(allEntries);
       if (entries.length === 0) {
-        throw new Error('O servidor concluiu o processo, mas nenhuma faixa foi gerada.');
+        throw new Error('Nenhuma faixa foi retornada pelo servidor.');
       }
 
       let maxDur = 0;
@@ -940,16 +1619,19 @@
       state.duration = maxDur;
       document.getElementById('seekSlider').max = maxDur;
       document.getElementById('timeTotal').textContent = formatTime(maxDur);
+      msgEl.textContent = 'Analisando batidas da bateria...';
+      recomputeAllDrumHits();
       msgEl.textContent = 'Todas as faixas carregadas e prontas!';
       renderDrumChannels();
       renderBandChannels();
-      showToast('Todas as faixas foram carregadas no celular!', 'success');
+      showToast('Faixas carregadas e batidas da bateria detectadas!');
     }
 
     // --- Event Listeners ---
     document.addEventListener('DOMContentLoaded', () => {
       initChannelDefaults();
-      renderPresets();
+      renderStemSelection();
+      renderSoundKits();
       renderDrumChannels();
       renderBandChannels();
 
@@ -968,12 +1650,37 @@
         document.getElementById('fileNameLabel').textContent = f ? f.name : 'Selecionar gravação (.m4a, .mp3, .wav)';
       });
 
-      document.getElementById('btnPlayPause').addEventListener('click', () => {
-        if (state.isPlaying) {
-          stopPlayback(false);
-        } else {
-          startPlayback();
+      document.getElementById('triggerMixSlider').addEventListener('input', (e) => {
+        state.triggerMix = parseInt(e.target.value, 10);
+        document.getElementById('valTriggerMix').textContent = `${state.triggerMix}%`;
+        if (state.triggerMix > 0 && state.activeKit === 'original') {
+          state.activeKit = 'worshipKit';
+          renderSoundKits();
         }
+        if (state.isPlaying) startPlayback();
+        else refreshAllGains();
+      });
+
+      document.getElementById('triggerSensSlider').addEventListener('input', (e) => {
+        state.triggerSens = parseInt(e.target.value, 10);
+        document.getElementById('valTriggerSens').textContent = `${state.triggerSens}%`;
+        recomputeAllDrumHits();
+        renderDrumChannels();
+        if (state.isPlaying) startPlayback();
+      });
+
+      document.getElementById('btnResetEq').addEventListener('click', () => {
+        DRUM_PIECES.forEach(p => {
+          Object.assign(state.channels[p.id], { low: 0, mid: 0, high: 0, comp: 0 });
+          applyAudioNodeParams(p.id);
+        });
+        renderDrumChannels();
+        showToast('Equalização da bateria zerada.');
+      });
+
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        if (state.isPlaying) stopPlayback(false);
+        else startPlayback();
       });
 
       document.getElementById('btnStop').addEventListener('click', () => stopPlayback(true));
@@ -985,29 +1692,25 @@
         if (state.isPlaying) startPlayback();
       });
 
-      // Abas Bateria vs Banda
       const tabDrums = document.getElementById('tabDrumsBtn');
       const tabBand = document.getElementById('tabBandBtn');
       const panelDrums = document.getElementById('panelDrums');
       const panelBand = document.getElementById('panelBand');
 
       tabDrums.addEventListener('click', () => {
-        tabDrums.classList.add('tab-active');
-        tabBand.classList.remove('tab-active');
-        tabBand.classList.add('text-slate-300');
-        panelDrums.classList.remove('hidden');
-        panelBand.classList.add('hidden');
+        tabDrums.classList.add('active');
+        tabBand.classList.remove('active');
+        panelDrums.classList.add('active');
+        panelBand.classList.remove('active');
       });
 
       tabBand.addEventListener('click', () => {
-        tabBand.classList.add('tab-active');
-        tabBand.classList.remove('text-slate-300');
-        tabDrums.classList.remove('tab-active');
-        panelBand.classList.remove('hidden');
-        panelDrums.classList.add('hidden');
+        tabBand.classList.add('active');
+        tabDrums.classList.remove('active');
+        panelBand.classList.add('active');
+        panelDrums.classList.remove('active');
       });
 
-      // Delegação para sliders e botões M/S
       document.getElementById('mixerSection').addEventListener('input', (e) => {
         const el = e.target;
         const id = el.dataset.id;
@@ -1036,12 +1739,11 @@
         renderBandChannels();
       });
 
-      // Modal de Ajuda
       document.getElementById('btnHelp').addEventListener('click', () => {
-        document.getElementById('helpModal').classList.remove('hidden');
+        document.getElementById('helpModal').classList.add('visible');
       });
       document.getElementById('btnCloseHelp').addEventListener('click', () => {
-        document.getElementById('helpModal').classList.add('hidden');
+        document.getElementById('helpModal').classList.remove('visible');
       });
     });
   </script>
