@@ -687,7 +687,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <span id="appVersion" class="pill-status">v1.5</span>
+        <span id="appVersion" class="pill-status">v1.6</span>
         <button id="btnDemo" type="button" class="btn-secondary">Demo</button>
         <button id="btnHelp" type="button" class="btn-secondary">Ajuda</button>
       </div>
@@ -1474,7 +1474,9 @@
 
     // --- Servidor Colab ---
     function getCleanServerUrl() {
-      return document.getElementById('serverUrlInput').value.trim().replace(/\/+$/, '');
+      let val = document.getElementById('serverUrlInput').value.replace(/\s+/g, '').replace(/\/+$/, '');
+      if (val && !/^https?:\/\//i.test(val)) val = 'https://' + val;
+      return val;
     }
 
     async function testServerConnection() {
@@ -1496,7 +1498,9 @@
         }
       } catch (err) {
         setConnectionStatus(false, 'ERRO CONEXÃO');
-        showToast(`Não foi possível conectar: ${err.message}`, 'error');
+        const box = document.getElementById('toastBox');
+        box.innerHTML = `Não foi possível conectar (${err.message}). <a href="${url}/api/health" target="_blank" rel="noopener" style="text-decoration:underline;color:#ffffff;">Toque aqui para testar o servidor direto no navegador</a>.`;
+        box.className = 'toast-box visible error';
       }
     }
 
