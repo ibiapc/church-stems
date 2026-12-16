@@ -687,7 +687,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <span id="appVersion" class="pill-status">v1.6</span>
+        <span id="appVersion" class="pill-status">v1.7</span>
         <button id="btnDemo" type="button" class="btn-secondary">Demo</button>
         <button id="btnHelp" type="button" class="btn-secondary">Ajuda</button>
       </div>
@@ -1487,7 +1487,7 @@
       }
       try { localStorage.setItem('church_stems_server_url', url); } catch (_) {}
       try {
-        const res = await fetch(`${url}/api/health`);
+        const res = await fetch(`${url}/api/health`, { headers: { 'X-Pinggy-No-Screen': '1' } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.status === 'ok') {
@@ -1537,14 +1537,14 @@
       form.append('selected_stems', Array.from(state.selectedStems).join(','));
 
       try {
-        const res = await fetch(`${url}/api/separate`, { method: 'POST', body: form });
+        const res = await fetch(`${url}/api/separate`, { method: 'POST', body: form, headers: { 'X-Pinggy-No-Screen': '1' } });
         if (!res.ok) throw new Error(`Erro no upload (HTTP ${res.status})`);
         const job = await res.json();
         setConnectionStatus(true, 'PROCESSANDO');
 
         const poll = setInterval(async () => {
           try {
-            const stRes = await fetch(`${url}/api/jobs/${job.job_id}`);
+            const stRes = await fetch(`${url}/api/jobs/${job.job_id}`, { headers: { 'X-Pinggy-No-Screen': '1' } });
             if (!stRes.ok) throw new Error(`HTTP ${stRes.status}`);
             const st = await stRes.json();
 
@@ -1609,7 +1609,7 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 180000);
         try {
-          const res = await fetch(`${baseUrl}${path}`, { signal: controller.signal });
+          const res = await fetch(`${baseUrl}${path}`, { signal: controller.signal, headers: { 'X-Pinggy-No-Screen': '1' } });
           if (!res.ok) throw new Error(`Falha ao baixar ${key} (HTTP ${res.status})`);
           const arrBuf = await res.arrayBuffer();
           const audioBuf = await ctx.decodeAudioData(arrBuf);
